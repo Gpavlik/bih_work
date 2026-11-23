@@ -67,6 +67,7 @@
   <script src="./js/menu.js"></script>
   <script src="theme-toggle.js"></script>
   <script src="tracking.js"></script>
+  <script src="bihelsi-notify.js"></script>
   <script>
     let currentAssignmentId = null;
 
@@ -130,7 +131,16 @@
       try {
         await fetch(`${scriptURL}?${params}`, { method: "GET" });
 
-        alert("✅ Ваш звіт успішно надіслано Регіональному менеджеру та тренеру на перевірку!");
+        // Ставимо в чергу бадьоре привітання від Бі-хелсі після переходу в кабінет
+        if (window.BihelsiNotify) {
+          window.BihelsiNotify.queueSubmitCelebration();
+        } else {
+          sessionStorage.setItem("bihelsi_pending_toast", JSON.stringify({
+            category: "submitted",
+            title: "Завдання відправлено! 🚀"
+          }));
+        }
+
         localStorage.removeItem("currentAssignmentId");
         window.location.href = "cabinet.html";
       } catch (error) {

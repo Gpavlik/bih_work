@@ -353,6 +353,19 @@
             }
           }
 
+          let employeeFeedbackHTML = "";
+          if (!isNotSelf && (item.managerComment || item.grade)) {
+            const isRework = (item.status === "Доопрацювати");
+            const bgCol = isRework ? "#fffbeb" : "#f0fdf4";
+            const borderCol = isRework ? "#f59e0b" : "#27ae60";
+            employeeFeedbackHTML = `
+              <div style="margin-top: 8px; padding: 8px 10px; background: ${bgCol}; border-left: 3px solid ${borderCol}; border-radius: 4px; font-size: 12px; color: #1e293b;">
+                ${item.grade ? `<div><strong>⭐ Оцінка:</strong> ${item.grade}</div>` : ""}
+                ${item.managerComment ? `<div><strong>💬 Коментар керівника:</strong> ${item.managerComment}</div>` : ""}
+              </div>
+            `;
+          }
+
           let li = document.createElement("li");
           li.style.cssText = "padding: 12px; margin-bottom: 12px;";
           li.innerHTML = `
@@ -365,6 +378,7 @@
               ${parsed.deadlinePart} • Статус: <span style="font-weight: 600; color: ${statusColor};">${displayStatus}</span>
             </div>
             ${managerActionsHTML}
+            ${employeeFeedbackHTML}
           `;
 
           const taskLinks = li.querySelectorAll(".task-click-link");
@@ -402,6 +416,11 @@
         if (result.status === "success") {
           originalCourses = result.courses || [];
           renderCoursesList(originalCourses);
+
+          // Перевірка нових оцінок та коментарів від тренера / РМ для Бі-хелсі
+          if (window.BihelsiNotify) {
+            window.BihelsiNotify.checkManagerFeedback(originalCourses, allowedEmail);
+          }
 
           // 🏆 Відображення накопичених XP та Грейду в профілі МП
           const avatarImg = document.getElementById("userAvatarImg");
@@ -465,6 +484,7 @@
     });
   </script>
   <script src="./js/menu.js"></script>
+  <script src="bihelsi-notify.js"></script>
   <script src="headfoot.js"></script>
   <script src="theme-toggle.js"></script>
   <script src="tracking.js"></script>

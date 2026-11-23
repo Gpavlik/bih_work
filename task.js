@@ -1,14 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
   const userEmail = localStorage.getItem("allowedEmail");
-  let mpName = userEmail;
-  let rmName = "Admin"; // За замовчуванням керівник для Сема — Admin
+  let mpName = localStorage.getItem("userFullName") || userEmail;
+  let rmName = "Admin";
 
-  // Якщо підключено user.js, намагаємося взяти повне ім'я та визначити керівника
   if (userEmail && typeof users !== 'undefined' && users[userEmail]) {
     mpName = users[userEmail];
   }
 
-  // Виводимо ім'я на сторінці завдання
   const displayMpNameEl = document.getElementById("displayMpName");
   if (displayMpNameEl) {
     displayMpNameEl.textContent = mpName;
@@ -19,11 +17,9 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      // --- НОВИЙ БЛОК: Шукаємо ID в URL або дістаємо з пам'яті ---
       const urlParams = new URLSearchParams(window.location.search);
       let currentAssignmentId = urlParams.get('assignmentId');
 
-      // Якщо загубили при переході з теорії на практику — беремо з localStorage
       if (!currentAssignmentId) {
         currentAssignmentId = localStorage.getItem("currentAssignmentId");
       }
@@ -32,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
         alert("❌ Помилка: Завдання не ідентифіковано. Будь ласка, перейдіть до виконання завдання виключно через свій Особистий кабінет.");
         return;
       }
+
       const reportText = document.getElementById("taskReportText").value.trim();
       if (!reportText) {
         alert("Будь ласка, заповніть відповідь на завдання!");
@@ -46,12 +43,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const trainingFilename = currentFilename.replace(" task", "");
       const taskTitle = document.querySelector("h2.title") ? document.querySelector("h2.title").textContent : "Тренінгове завдання";
 
-      // Додаємо assignmentId до об'єкта даних
       const taskData = {
         type: "taskReport",
-        assignmentId: currentAssignmentId, // Передаємо унікальний ID завдання на сервер
+        assignmentId: currentAssignmentId,
         email: userEmail,
-        trainingFile: trainingFilename, // Залишаємо для історії в аркуші Reports
+        trainingFile: trainingFilename,
         mpName: mpName,
         rmName: rmName,
         skill: taskTitle,
@@ -65,13 +61,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const scriptURL = "https://script.google.com/macros/s/AKfycby87iUOv2tul_QrIBiuJ8JgcfCOl4WQ3igIuIDNWpZS4CN2y27RRtD752dyePFZRvGf8A/exec";
       const params = new URLSearchParams(taskData).toString();
 
-try {
+      try {
         await fetch(`${scriptURL}?${params}`, {
           method: "GET"
         });
 
-        alert("✅ Ваше завдання успішно надіслано в систему на перевірку керівнику та супервайзеру!");
-        localStorage.removeItem("currentAssignmentId"); // Очищаємо ID після успішної здачі
+        // Ставимо в чергу бадьоре привітання від Бі-хелсі після переходу в кабінет
+        if (window.BihelsiNotify) {
+          window.BihelsiNotify.queueSubmitCelebration();
+        } else {
+          sessionStorage.setItem("bihelsi_pending_toast", JSON.stringify({
+            category: "submitted",
+            title: "Завдання відправлено! 🚀"
+          }));
+        }
+
+        localStorage.removeItem("currentAssignmentId");
         window.location.href = "./cabinet.html";
       } catch (error) {
         console.error("Помилка:", error);

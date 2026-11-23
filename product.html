@@ -304,6 +304,12 @@
       let wrapper = document.getElementById("quiz-main-wrapper");
       if (scorePercentage >= 90) {
         await updateProductTaskStatus("Виконано");
+
+        // Бі-хелсі підтримує співробітника після успішного складання тесту
+        if (window.BihelsiNotify) {
+          window.BihelsiNotify.celebrateSubmit(`🎉 ${scorePercentage}%! Мозок працює як швейцарський годинник! Продукт вивчено на відмінно!`);
+        }
+
         if (wrapper) {
           wrapper.innerHTML = `
             <div style="text-align: center; padding: 20px;">
@@ -337,6 +343,7 @@
 
   <script src="./js/menu.js"></script>
   <script src="theme-toggle.js"></script>
+  <script src="bihelsi-notify.js"></script>
   <script src="headfoot.js"></script>
   <script src="scrbtn.js"></script>
   <script src="zoom.js"></script>
